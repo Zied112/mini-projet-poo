@@ -4,7 +4,9 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import tn.esprit.tickets.model.Reservation;
 import tn.esprit.tickets.model.TravelClass;
@@ -12,6 +14,9 @@ import tn.esprit.tickets.model.TravelClass;
 public class DatabaseManager {
     private static final String DB_URL = "jdbc:sqlite:data/train.db";
     private static Connection connection;
+    private static Map<String, Double> inMemoryPrices = new HashMap<>();
+    private static List<Reservation> inMemoryReservations = new ArrayList<>();
+    private static boolean useInMemory = false;
 
     public static void init() {
         try {
@@ -22,9 +27,22 @@ public class DatabaseManager {
         } catch (ClassNotFoundException e) {
             System.err.println("SQLite JDBC driver not found. Working in memory mode.");
             connection = null;
+            useInMemory = true;
+            initializeInMemoryPrices();
         } catch (SQLException e) {
             e.printStackTrace();
+            useInMemory = true;
+            initializeInMemoryPrices();
         }
+    }
+
+    private static void initializeInMemoryPrices() {
+        inMemoryPrices.put("Tunis-Sousse", 15.0);
+        inMemoryPrices.put("Tunis-Sfax", 25.0);
+        inMemoryPrices.put("Tunis-Gafsa", 35.0);
+        inMemoryPrices.put("Sousse-Sfax", 12.0);
+        inMemoryPrices.put("Sousse-Gafsa", 25.0);
+        inMemoryPrices.put("Sfax-Gafsa", 15.0);
     }
 
     private static void createTables() throws SQLException {
